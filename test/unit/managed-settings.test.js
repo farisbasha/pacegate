@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeManaged, unmergeManaged } from '../../src/cli/managed-settings.js';
-import { pacegateHooks, hookCommand } from '../../src/shared/managed-block.js';
+import { pacegateHooks, hookCommand, isPacegateCommand } from '../../src/shared/managed-block.js';
 
 const BIN = '/Library/Application Support/ClaudeCode/pacegate/app/bin/pacegate.js';
 const block = (strict = false, statusline = false) => pacegateHooks('/usr/local/bin/node', BIN, { strict, statusline });
@@ -81,4 +81,16 @@ test('strict mode adds onFailure: block to gate hooks only, never to usage hooks
 test('hook command quotes paths with spaces and uses an absolute node', () => {
   assert.equal(hookCommand('/usr/bin/node', BIN, 'hook', 'prompt'), `"/usr/bin/node" "${BIN}" hook prompt`);
   assert.equal(hookCommand('/a"b', '/c$d'), '"/a\\"b" "/c\\$d"');
+});
+
+test('recognises Pacegate commands without removing unrelated hooks', () => {
+  assert.equal(isPacegateCommand(`node "${BIN}" hook prompt`, BIN), true);
+  assert.equal(isPacegateCommand('/opt/acme/check.sh', BIN), false);
+  assert.equal(isPacegateCommand('node /opt/pacegate/app/bin/pacegate.js hook prompt'), true);
+  assert.equal(isPacegateCommand('node C:\\PaceGate\\APP\\BIN\\PACEGATE.JS hook prompt'), true);
+  assert.equal(isPacegateCommand('node /opt/pacegate/other/bin/pacegate.js'), false);
+  for (const input of [undefined, null, 42]) {
+    assert.equal(isPacegateCommand(input, BIN), false);
+    assert.equal(isPacegateCommand(input), false);
+  }
 });
