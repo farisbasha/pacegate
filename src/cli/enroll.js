@@ -19,8 +19,12 @@ export function parseArgs(argv) {
     if (a === '--strict') opts.strict = true;
     else if (a === '--yes' || a === '-y') opts.yes = true;
     else if (a === '--statusline') opts.statusline = true;
-    else if (a === '--managed-dir') opts.managedDir = argv[++i];
-    else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);
+    else if (a === '--managed-dir') {
+      const directory = argv[i + 1];
+      if (!directory?.trim() || directory.startsWith('-')) throw new Error('--managed-dir needs a folder');
+      opts.managedDir = directory;
+      i++;
+    } else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);
     else opts.positional.push(a);
   }
   return opts;

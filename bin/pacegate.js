@@ -23,6 +23,7 @@ Usage:
 
   --managed-dir <dir>  write to <dir> instead of the system managed settings folder (testing; no admin rights
                        needed, no /usr/local/bin/pacegate; Claude Code does not read it unless it is the real folder)
+                       A folder argument is required.
 `;
 
 /**

@@ -89,7 +89,7 @@ Enrolls this machine for the developer the code was generated for. Needs admin r
 | `--yes`, `-y` | Skip the confirmation prompt. Without a terminal and without `--yes`, enrollment is cancelled. |
 | `--strict` | Fail closed on this machine: prompts are blocked when the server can't be reached (after a 5-minute grace period), and the prompt, tool and model-switch hooks get `"onFailure": "block"`. |
 | `--statusline` | Add Pacegate's status line segment. An existing managed status line keeps running first. |
-| `--managed-dir <dir>` | For testing: write to `<dir>` instead of the system managed settings folder. No admin rights needed and no `/usr/local/bin/pacegate`. Claude Code only reads the real folder. |
+| `--managed-dir <dir>` | For testing: write to `<dir>` instead of the system managed settings folder. No admin rights needed and no `/usr/local/bin/pacegate`. Claude Code only reads the real folder. When this flag is present, the folder argument is required. |
 
 - `<server-url>` must be `http://` or `https://`. Plain `http` to anything other than `localhost` prints a warning.
 - `<code>` is the enrollment code from the dashboard (`PG-` followed by groups of letters and digits). It is single use and expires 24 hours after it was generated.
