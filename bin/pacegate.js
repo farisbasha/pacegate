@@ -51,6 +51,11 @@ async function loadServer(file) {
 }
 
 async function main() {
+  if (['enroll', 'status', 'doctor', 'uninstall'].includes(cmd) &&
+      (rest.includes('--help') || rest.includes('-h'))) {
+    process.stdout.write(HELP);
+    return;
+  }
   switch (cmd) {
     case 'hook': return (await import('../src/cli/hook.js')).runHook(rest[0]);
     case 'statusline': return (await import('../src/cli/statusline.js')).runStatusline();

@@ -29,7 +29,7 @@ How to run it:
 - **Developer machine, before enrolling:** `npx -y pacegate@2 <command>`.
 - **Developer machine, after enrolling:** `pacegate <command>` on macOS and Linux (enrollment adds `/usr/local/bin/pacegate`). On Windows, keep using `npx -y pacegate@2 <command>`.
 
-`pacegate help`, `--help` and `-h` print the usage. `pacegate --version` (also `-v`, `version`) prints the version. An unknown command prints the usage and exits with status 2.
+`pacegate help`, `--help` and `-h` print the usage. After `enroll`, `status`, `doctor` or `uninstall`, `--help` and `-h` also print usage without running the command. `pacegate --version` (also `-v`, `version`) prints the version. An unknown command prints the usage and exits with status 2.
 
 ---
 

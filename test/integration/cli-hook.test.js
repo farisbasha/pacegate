@@ -340,3 +340,16 @@ test('hook output shapes (unit)', () => {
   assert.equal(fallback('prompt', {}, { decision: { decision: 'block', reason: 'over' }, fetched_at: now - 1000 }, 'timeout', now).decision, 'block', 'recent block sticks');
   assert.equal(fallback('session-start', { strict: true }, {}, 'timeout', now).decision, 'allow');
 });
+
+test('command help exits before running user commands', async () => {
+  const help = await runCli(REPO_BIN, ['help']);
+  assert.match(help.stdout, /pacegate enroll/);
+  for (const command of ['enroll', 'status', 'doctor', 'uninstall']) {
+    for (const flag of ['--help', '-h']) {
+      const result = await runCli(REPO_BIN, [command, flag]);
+      assert.equal(result.code, 0);
+      assert.equal(result.stdout, help.stdout);
+      assert.equal(result.stderr, '');
+    }
+  }
+});
