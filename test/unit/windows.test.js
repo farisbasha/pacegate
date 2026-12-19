@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { windowRange, dayKey, isValidTimeZone, zonedToUtc } from '../../src/shared/windows.js';
+import { windowRange, dayKey, isValidTimeZone, zonedToUtc, fmtReset } from '../../src/shared/windows.js';
 
 const iso = (d) => d.toISOString();
 
@@ -66,4 +66,11 @@ test('timezone validation', () => {
 test('zonedToUtc round trip', () => {
   assert.equal(iso(zonedToUtc(2026, 7, 1, 9, 30, 0, 'Asia/Tokyo')), '2026-07-01T00:30:00.000Z');
   assert.throws(() => windowRange('year', new Date(), 'UTC'));
+});
+
+test('fmtReset formats in target timezone and falls back on invalid input', () => {
+  const ts = '2026-12-12T23:00:00.000Z';
+  assert.equal(fmtReset(ts, 'Europe/Berlin'), 'Sun, Dec 13, 00:00 (Europe/Berlin)');
+  assert.equal(fmtReset(ts, 'America/New_York'), 'Sat, Dec 12, 18:00 (America/New_York)');
+  assert.equal(fmtReset('not-a-date', 'UTC'), 'not-a-date');
 });
