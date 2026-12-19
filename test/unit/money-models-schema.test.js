@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { usdToMicros, microsToUsd, formatUsd, formatTokens } from '../../src/shared/money.js';
+import { usdToMicros, microsToUsd, formatUsd, formatTokens, formatAmount } from '../../src/shared/money.js';
 import { modelMatches, modelAllowed } from '../../src/shared/models.js';
 import { validate, parse, ValidationError } from '../../src/shared/schema.js';
 
@@ -21,6 +21,8 @@ test('money: formatting', () => {
   assert.equal(formatTokens(950), '950');
   assert.equal(formatTokens(12345), '12k');
   assert.equal(formatTokens(1_200_000), '1.2M');
+  assert.equal(formatAmount('usd', 3.2), '$3.20');
+  assert.equal(formatAmount('tokens', 12345), '12k tokens');
 });
 
 test('models: substring and glob matching', () => {
