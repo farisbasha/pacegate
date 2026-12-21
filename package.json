@@ -1,6 +1,6 @@
 {
   "name": "pacegate",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Claude Code budgets and usage dashboard for teams: per-developer spend limits, model rules and live usage, for teams where every developer has their own seat or a company credential. Hooks only, self-hosted, no proxy. Not affiliated with Anthropic.",
   "type": "module",
   "bin": {

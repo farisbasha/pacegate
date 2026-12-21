@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.0.1 (2026-12-21)
 
 - `pacegate <command> --help` prints help instead of running the command (#14).
 - `--managed-dir` without a folder is rejected with a clear error (#12).
