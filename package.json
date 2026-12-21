@@ -1,7 +1,7 @@
 {
   "name": "pacegate",
   "version": "2.0.0",
-  "description": "Per-developer usage budgets, model rules and a live usage dashboard for Claude Code teams where every developer has their own seat or a company credential. Hooks only, self-hosted, no proxy. Not affiliated with Anthropic.",
+  "description": "Claude Code budgets and usage dashboard for teams: per-developer spend limits, model rules and live usage, for teams where every developer has their own seat or a company credential. Hooks only, self-hosted, no proxy. Not affiliated with Anthropic.",
   "type": "module",
   "bin": {
     "pacegate": "bin/pacegate.js"
@@ -35,7 +35,16 @@
     "governance",
     "hooks",
     "self-hosted",
-    "developer-tools"
+    "developer-tools",
+    "claude",
+    "claude-code-usage",
+    "claude-code-cost",
+    "usage-tracking",
+    "spend-limit",
+    "budget",
+    "cost-control",
+    "team",
+    "anthropic"
   ],
   "repository": {
     "type": "git",

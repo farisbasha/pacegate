@@ -23,6 +23,15 @@
 
 Pacegate gives an engineering lead one place to see what each developer's Claude Code usage costs, set daily, weekly or monthly budgets per developer and team, restrict models, and pause someone with a message. It works through Claude Code's own hooks and managed settings. Developers see their own usage and limits at any time.
 
+**Try the dashboard in 30 seconds** (Node.js 22.5+, fictional demo data, nothing is enrolled):
+
+```sh
+npx -y pacegate@2 demo-seed --data ./pacegate-demo   # prints the admin password
+npx -y pacegate@2 server --data ./pacegate-demo      # open http://localhost:8787
+```
+
+Ready for your team? Go to the [Quick start](#quick-start-about-5-minutes).
+
 Pacegate was called **claude-code-limiter** until version 1.x. Version 2.0 is a rename and a full rebuild. See [Migrating from claude-code-limiter 1.x](#migrating-from-claude-code-limiter-1x).
 
 ## Who it's for
