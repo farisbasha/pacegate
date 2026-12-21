@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- `pacegate <command> --help` prints help instead of running the command (#14).
+- `--managed-dir` without a folder is rejected with a clear error (#12).
+- README: a 30-second local demo (`demo-seed` + `server`) at the top. npm description and keywords say what Pacegate is in the words people search for.
+
 ## 2.0.0 (2026-12-12)
 
 **claude-code-limiter is now Pacegate.** This is a new product built from scratch, with a different purpose: per-developer budgets, model rules and a live usage dashboard for Claude Code teams where every developer has their own seat or a company-owned credential.
