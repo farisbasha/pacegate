@@ -109,16 +109,23 @@ Pacegate: your Claude Code access is paused by your admin. Message: Back on Mond
 - Webhook calls time out after 5 seconds and don't follow redirects. Failures appear in the activity feed as "Alert failed".
 - Use **Send test** on the Alerts page to check a webhook.
 
-Payloads:
+### Webhook payloads
 
-```js
-// kind "slack"
-{ "text": "Pacegate: Dana Lee reached 100% of Personal · $10.00/day ($10.50 / $10.00 estimated)" }
+Pacegate sends both kinds as `POST` requests with `Content-Type: application/json` and `User-Agent: pacegate`. Calls time out after 5 seconds and do not follow redirects.
 
-// kind "json"
-{ "event": "block", "org": "Acme", "user": { "id": 7, "name": "Dana Lee" },
-  "budget": { "...": "budget state" }, "message": "...", "ts": "2026-12-12T10:15:00.000Z" }
+For `slack`, the body contains only `text`, prefixed with `Pacegate: `:
+
+```json
+{"text":"Pacegate: Session spent $25.00 (estimated) in the last 30 min"}
 ```
+
+For `json`, an example `runaway` body is:
+
+```json
+{"event":"runaway","org":"Example Org","user":{"id":7,"name":"Avery"},"budget":null,"message":"Session spent $25.00 (estimated) in the last 30 min","ts":"2026-12-12T10:15:00.000Z"}
+```
+
+`event` is `warn`, `block`, `pause`, or `runaway`. `user` is an object with `id` and `name`, or `null`. `budget` is the evaluated budget object for `warn`/`block`; otherwise it is `null`. `ts` is an ISO 8601 timestamp.
 
 All alerts and blocks also appear in the dashboard's activity feed.
 
