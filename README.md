@@ -76,7 +76,14 @@ Mixed fleets are fine. One server covers seat users and API or cloud users toget
 
 ## Quick start (about 5 minutes)
 
-You need: a host the developer machines can reach (HTTPS for anything beyond a local test), and Node.js 22.5 or later on each developer machine.
+You need:
+
+- a host the developer machines can reach (HTTPS for anything beyond a local test), with Docker, or Node.js 22.5 or later;
+- Node.js 22.5 or later on each developer machine (the hooks run on it; `node --version` to check);
+- admin rights (`sudo`, or an Administrator terminal on Windows) on each developer machine for the one-time enroll, because it writes Claude Code's managed settings file;
+- every developer has their own seat or company credential (see [Who it's for](#who-its-for)).
+
+To look around first without enrolling anything, fill a scratch database with sample data: `npx pacegate@2 demo-seed --data ./demo-data`, then start the server on it (see [docs/cli.md](docs/cli.md#pacegate-demo-seed)).
 
 **1. Start the server**
 
@@ -126,6 +133,8 @@ pacegate doctor    # diagnose the install; any FAIL line comes with a fix
 ```
 
 On macOS and Linux, enrollment puts a `pacegate` command in `/usr/local/bin`. On Windows, use `npx -y pacegate@2 status`.
+
+Then start Claude Code (restart it if it was already open), send one prompt, and run `pacegate doctor` again. `OK Last usage report received ...` means metering works end to end. Nothing showing up? See [Troubleshooting](#troubleshooting).
 
 ## How it works
 
@@ -178,8 +187,22 @@ Full inventory, a template notice for employees and notes on legal bases: [docs/
 - **claude.ai server-managed settings and MDM profiles take precedence over the file.** Under Claude Code's default `"first-wins"` behaviour, if your organization delivers any policy through the claude.ai admin console or an MDM profile, Claude Code ignores the managed settings file completely, Pacegate's hooks included. Then nothing is metered or enforced. Fix: add `"managedSourcesBehavior": "merge"` to that higher source, or deploy Pacegate's hook entries through it. `pacegate doctor` detects this and says so. See [docs/troubleshooting.md](docs/troubleshooting.md#higher-managed-source).
 - **Fail mode.** By default Claude Code keeps working when the server is unreachable (fail open). Strict mode (`enroll --strict` on a machine, or **Strict** under Settings → Enforcement for everyone) blocks prompts instead, after a 5-minute grace period. Developers see which mode applies in `pacegate status`.
 - **Model rules** apply when the session's model is known: on a `/model` switch, or after the session's first usage report. So a disallowed default model is usually blocked from the second prompt onward.
+- **Claude Code compatibility:** the hook events, payload fields, output formats and managed-settings behaviour Pacegate relies on were re-checked against the Claude Code documentation for 2.1.357 (no changes were needed).
 - **What was tested:** usage metering (including subagents and `/compact`), prompt blocking, warnings and pause were checked end to end with a real Claude Code 2.1.346 on macOS. The tool-call, model-switch and status line hooks are covered by automated tests but have not yet been watched firing in a live session. Linux, Windows and MDM rollouts follow the documented managed-settings paths but have had less real-world testing. Please [report problems](https://github.com/farisbasha/pacegate/issues/new/choose) with `pacegate doctor` output.
 - **Not covered:** Claude Code calls that are written neither to the transcript nor to its model-call log are not metered. None were found in testing.
+
+## Troubleshooting
+
+Run `pacegate doctor` on the developer machine first, as the developer and without `sudo`. Every `FAIL` line comes with a fix, and `--json` gives the same output for a bug report. The full list of messages is in [docs/troubleshooting.md](docs/troubleshooting.md).
+
+| Symptom | Most likely cause |
+|---|---|
+| Dashboard shows no usage from a machine | A claude.ai server-managed or MDM policy outranks the managed settings file, so Claude Code ignores Pacegate's hooks. Add `"managedSourcesBehavior": "merge"` to that higher source. Doctor reports this as `FAIL ... outrank this machine's managed-settings.json`. |
+| Hooks seem not to run | Claude Code was not restarted after enroll, the managed file was overwritten, or a source sets `disableAllHooks`. See [Hooks not firing](docs/troubleshooting.md#hooks-not-firing). |
+| Claude Code works while the server is down | Intended. The default is fail open: usage waits in a local queue. Strict mode (`enroll --strict`, or Settings → Enforcement) blocks prompts after a 5-minute grace period instead. See [Fail open vs strict](docs/troubleshooting.md#fail-open-vs-strict). |
+| `needs Node.js >= 22.5 with node:sqlite` | The server (and `demo-seed`) need Node.js 22.5 or later. Use the Docker image, or upgrade Node. |
+| `Node used by the hooks is missing` | The Node that ran enroll was removed (nvm, Homebrew upgrade). Enroll again with a new code. |
+| Server will not start, or is unreachable | Port 8787 in use, wrong `-p` mapping, or a volume problem. See [Server and Docker problems](docs/troubleshooting.md#server-and-docker-problems). |
 
 ## Configuration
 
