@@ -7,7 +7,8 @@ export function request(method, url, { token, body, timeoutMs = 1500 } = {}) {
   const t0 = Date.now();
   return new Promise((resolve) => {
     let done = false;
-    const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve({ ...r, ms: Date.now() - t0 }); } };
+    let timer;
+    const finish = (r) => { if (!done) { done = true; if (timer) clearTimeout(timer); resolve({ ...r, ms: Date.now() - t0 }); } };
     let u;
     try { u = new URL(url); } catch { return finish({ ok: false, error: 'bad_url' }); }
     const mod = u.protocol === 'https:' ? https : u.protocol === 'http:' ? http : null;
@@ -31,7 +32,7 @@ export function request(method, url, { token, body, timeoutMs = 1500 } = {}) {
       });
       res.on('error', () => finish({ ok: false, status: res.statusCode, error: 'read_error' }));
     });
-    const timer = setTimeout(() => { req.destroy(); finish({ ok: false, error: 'timeout' }); }, timeoutMs);
+    timer = setTimeout(() => { req.destroy(); finish({ ok: false, error: 'timeout' }); }, timeoutMs);
     req.on('error', (e) => finish({ ok: false, error: e.code || 'network_error' }));
     if (payload) req.write(payload);
     req.end();
