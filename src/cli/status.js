@@ -11,17 +11,24 @@ function bar(pct, width = 20) {
 }
 
 export async function runStatus(argv = [], { log = console.log } = {}) {
+  const json = argv.includes('--json');
   const cfg = loadConfig();
   if (!cfg) { log(`Pacegate is not set up on this machine (no ${configPath()}).`); process.exitCode = 1; return null; }
   const r = await request('GET', `${cfg.server_url}/api/v1/me`, { token: cfg.device_token, timeoutMs: 5000 });
   let me = r.ok ? r.json : null;
   const cache = readCache();
   if (me) { cache.decision = me; cache.fetched_at = Date.now(); writeCache(cache); }
-  if (argv.includes('--json')) { log(JSON.stringify(me || { error: r.json?.message || r.error }, null, 2)); return me; }
   if (!me) {
-    log(`Could not reach ${cfg.server_url}: ${r.json?.message || r.error || `HTTP ${r.status}`}`);
-    if (cache.decision) { log('Showing the last known state:'); me = cache.decision; } else { process.exitCode = 1; return null; }
+    const msg = `Could not reach ${cfg.server_url}: ${r.json?.message || r.error || `HTTP ${r.status}`}`;
+    if (cache.decision) {
+      if (!json) { log(msg); log('Showing the last known state:'); }
+      me = cache.decision;
+    } else {
+      log(json ? JSON.stringify({ error: msg }, null, 2) : msg);
+      process.exitCode = 1; return null;
+    }
   }
+  if (json) { log(JSON.stringify(me, null, 2)); return me; }
   const lines = [];
   lines.push(`Pacegate · ${me.org_name || cfg.org_name} · ${me.user?.name || cfg.user?.name}${me.user?.team ? ` (team ${me.user.team})` : ''}`);
   lines.push(`Status: ${me.status === 'paused' ? `PAUSED by your admin${me.pause_message ? ` - ${me.pause_message}` : ''}` : me.decision === 'block' ? 'LIMIT REACHED' : me.decision === 'warn' ? 'near a limit' : 'ok'}`);

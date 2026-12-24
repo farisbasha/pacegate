@@ -129,7 +129,7 @@ What your organization sees:
 - `(soft)` marks a budget that only warns.
 - Reset times are shown in your organization's timezone (the one budgets use, set in the dashboard), labelled with it, the same as in block messages.
 - If the server can't be reached, it says so and shows the last known state.
-- `--json` prints the raw server reply (the `GET /api/v1/me` shape in [api.md](api.md)).
+- `--json` prints the raw server reply (the `GET /api/v1/me` shape in [api.md](api.md)), or the last known reply when the server can't be reached. If nothing is cached it prints `{"error": "..."}` and exits with status 1.
 
 Exit status: 1 when the machine is not enrolled, or when the server can't be reached and nothing is cached.
 
