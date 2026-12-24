@@ -50,9 +50,10 @@ async function loadServer(file) {
   }
 }
 
+const COMMANDS = ['server', 'admin', 'demo-seed', 'enroll', 'status', 'doctor', 'uninstall', 'hook', 'statusline', 'usage-flush', 'refresh'];
+
 async function main() {
-  if (['enroll', 'status', 'doctor', 'uninstall'].includes(cmd) &&
-      (rest.includes('--help') || rest.includes('-h'))) {
+  if (COMMANDS.includes(cmd) && (rest.includes('--help') || rest.includes('-h'))) {
     process.stdout.write(HELP);
     return;
   }

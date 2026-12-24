@@ -341,15 +341,30 @@ test('hook output shapes (unit)', () => {
   assert.equal(fallback('session-start', { strict: true }, {}, 'timeout', now).decision, 'allow');
 });
 
-test('command help exits before running user commands', async () => {
+test('command help exits before running commands', async () => {
   const help = await runCli(REPO_BIN, ['help']);
   assert.match(help.stdout, /pacegate enroll/);
-  for (const command of ['enroll', 'status', 'doctor', 'uninstall']) {
-    for (const flag of ['--help', '-h']) {
-      const result = await runCli(REPO_BIN, [command, flag]);
-      assert.equal(result.code, 0);
-      assert.equal(result.stdout, help.stdout);
-      assert.equal(result.stderr, '');
+  const t = tmp();
+  const home = join(t.dir, 'home');
+  mkdirSync(home);
+  const data = join(t.dir, 'data');
+  try {
+    const commands = ['server', 'admin', 'demo-seed', 'enroll', 'status', 'doctor', 'uninstall', 'hook', 'statusline', 'usage-flush', 'refresh'];
+    for (const command of commands) {
+      for (const flag of ['--help', '-h']) {
+        const result = await runCli(REPO_BIN, [command, flag], { env: { HOME: home, DATA_DIR: data } });
+        assert.equal(result.code, 0, `${command} ${flag}`);
+        assert.equal(result.stdout, help.stdout);
+        assert.equal(result.stderr, '');
+        assert.ok(!existsSync(data), `${command} ${flag} must not create data`);
+      }
     }
-  }
+    const admin = await runCli(REPO_BIN, ['admin', 'reset-password', 'admin', '--help'], { env: { HOME: home, DATA_DIR: data } });
+    assert.equal(admin.code, 0);
+    assert.equal(admin.stdout, help.stdout);
+    assert.ok(!existsSync(data), 'admin subcommand help must not create data');
+    const unknown = await runCli(REPO_BIN, ['nope', '--help']);
+    assert.equal(unknown.code, 2);
+    assert.match(unknown.stderr, /Unknown command: nope/);
+  } finally { t.cleanup(); }
 });
