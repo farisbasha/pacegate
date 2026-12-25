@@ -41,6 +41,14 @@ test('session cookie flags, CSRF header, 401 without session', async () => {
   assert.equal((await c.get('/api/users')).status, 401);
 });
 
+test('malformed session cookie is ignored instead of causing a 500', async () => {
+  const c = client(app);
+  const r = await c.get('/api/auth/me', { headers: { Cookie: 'pg_session=%E0%A4%A' } });
+  assert.equal(r.status, 401);
+  const m = await c.get('/metrics', { headers: { Cookie: 'pg_session=%E0%A4%A' } });
+  assert.equal(m.status, 401);
+});
+
 test('malformed JSON is 400, wrong content type is 415, validation errors list fields', async () => {
   const c = client(app);
   await c.post('/api/auth/login', { username: 'admin', password: 'correct-horse-1' });
