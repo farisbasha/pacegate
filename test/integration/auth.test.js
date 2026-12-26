@@ -49,6 +49,12 @@ test('malformed session cookie is ignored instead of causing a 500', async () =>
   assert.equal(m.status, 401);
 });
 
+test('malformed percent-encoding in a path parameter is 400, not 500', async () => {
+  const r = await client(app).get('/api/users/%E0%A4%A');
+  assert.equal(r.status, 400);
+  assert.equal(r.json.error, 'bad_request');
+});
+
 test('malformed JSON is 400, wrong content type is 415, validation errors list fields', async () => {
   const c = client(app);
   await c.post('/api/auth/login', { username: 'admin', password: 'correct-horse-1' });
