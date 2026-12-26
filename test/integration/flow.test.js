@@ -219,7 +219,7 @@ test('overview, users list, timeseries, sessions, requests, CSV export, audit', 
   assert.match(csv.text, /^ts,user,email,team,session_id,model,estimated_usd/);
   assert.ok(csv.text.split('\n').length > 3);
   const daily = await admin.get('/api/export/daily.csv?from=2020-01-01&to=2099-12-31');
-  assert.match(daily.text, /^day,user,team,estimated_usd,tokens,requests\n\d{4}-/);
+  assert.match(daily.text, /^day,user,email,team,estimated_usd,tokens,requests\n\d{4}-/);
   assert.equal((await admin.get('/api/export/daily.csv?from=yesterday')).status, 400);
   const audit = await admin.get('/api/audit?limit=500');
   const actions = audit.json.items.map((a) => a.action);
@@ -230,9 +230,9 @@ test('daily.csv keeps developers with the same name apart', async () => {
   const k = await startApp();
   try {
     const a = await adminClient(k);
-    const alex = async (team) => (await enrolledUser(k, a, { name: 'Alex Kim', team_id: (await a.post('/api/teams', { name: team })).json.id })).userId;
-    const platform = await alex('Platform');
-    const mobile = await alex('Mobile');
+    const alex = async (team, email) => (await enrolledUser(k, a, { name: 'Alex Kim', email, team_id: (await a.post('/api/teams', { name: team })).json.id })).userId;
+    const platform = await alex('Platform', 'alex.kim@acme.test');
+    const mobile = await alex('Mobile'); // no email on record: the cell stays empty
     const ins = (userId, ts, usd, tokens) => k.db.run('INSERT INTO requests(ts, user_id, usd_micros, input_tokens) VALUES (?,?,?,?)', Date.parse(ts), userId, usd * 1e6, tokens);
     ins(platform, '2026-10-05T09:00:00Z', 4, 400);
     ins(mobile, '2026-10-05T09:05:00Z', 5, 500);
@@ -240,10 +240,10 @@ test('daily.csv keeps developers with the same name apart', async () => {
     ins(mobile, '2026-10-06T09:00:00Z', 1, 100);
     const csv = await a.get('/api/export/daily.csv');
     assert.deepEqual(csv.text.trim().split('\n').sort(), [
-      '2026-10-05,Alex Kim,Mobile,5.000000,500,1',
-      '2026-10-05,Alex Kim,Platform,9.000000,900,2',
-      '2026-10-06,Alex Kim,Mobile,1.000000,100,1',
-      'day,user,team,estimated_usd,tokens,requests',
+      '2026-10-05,Alex Kim,,Mobile,5.000000,500,1',
+      '2026-10-05,Alex Kim,alex.kim@acme.test,Platform,9.000000,900,2',
+      '2026-10-06,Alex Kim,,Mobile,1.000000,100,1',
+      'day,user,email,team,estimated_usd,tokens,requests',
     ]);
   } finally { await k.close(); }
 });
@@ -263,7 +263,7 @@ test('timeseries puts usage on the org-local day in a half-hour timezone', async
     assert.equal(byDay[dayKey(new Date(yStart - 15 * 60_000), 'Asia/Kolkata')], 1);
     assert.equal(byDay[dayKey(new Date(yStart + 5 * 60_000), 'Asia/Kolkata')], 2);
     const csv = await a.get('/api/export/daily.csv');
-    assert.match(csv.text, new RegExp(`${dayKey(new Date(yStart - 15 * 60_000), 'Asia/Kolkata')},Kol,,1\\.000000`));
+    assert.match(csv.text, new RegExp(`${dayKey(new Date(yStart - 15 * 60_000), 'Asia/Kolkata')},Kol,,,1\\.000000`));
   } finally { await k.close(); }
 });
 
