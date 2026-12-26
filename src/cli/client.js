@@ -13,25 +13,35 @@ export function request(method, url, { token, body, timeoutMs = 1500 } = {}) {
     try { u = new URL(url); } catch { return finish({ ok: false, error: 'bad_url' }); }
     const mod = u.protocol === 'https:' ? https : u.protocol === 'http:' ? http : null;
     if (!mod) return finish({ ok: false, error: 'bad_url' });
-    const payload = body === undefined ? null : Buffer.from(JSON.stringify(body));
-    const req = mod.request(u, {
-      method,
-      headers: {
-        Accept: 'application/json', 'User-Agent': 'pacegate-cli',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': payload.length } : {}),
-      },
-    }, (res) => {
-      const chunks = []; let size = 0;
-      res.on('data', (c) => { size += c.length; if (size < 2_000_000) chunks.push(c); });
-      res.on('end', () => {
-        const text = Buffer.concat(chunks).toString('utf8');
-        let json = null;
-        if (String(res.headers['content-type'] || '').includes('json')) { try { json = JSON.parse(text); } catch { json = null; } }
-        finish({ ok: res.statusCode >= 200 && res.statusCode < 300 && json !== null, status: res.statusCode, json, error: json ? undefined : 'not_json' });
+    let payload;
+    try {
+      payload = body === undefined ? null : Buffer.from(JSON.stringify(body));
+    } catch (e) {
+      return finish({ ok: false, error: e.code || 'bad_body' });
+    }
+    let req;
+    try {
+      req = mod.request(u, {
+        method,
+        headers: {
+          Accept: 'application/json', 'User-Agent': 'pacegate-cli',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': payload.length } : {}),
+        },
+      }, (res) => {
+        const chunks = []; let size = 0;
+        res.on('data', (c) => { size += c.length; if (size < 2_000_000) chunks.push(c); });
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          let json = null;
+          if (String(res.headers['content-type'] || '').includes('json')) { try { json = JSON.parse(text); } catch { json = null; } }
+          finish({ ok: res.statusCode >= 200 && res.statusCode < 300 && json !== null, status: res.statusCode, json, error: json ? undefined : 'not_json' });
+        });
+        res.on('error', () => finish({ ok: false, status: res.statusCode, error: 'read_error' }));
       });
-      res.on('error', () => finish({ ok: false, status: res.statusCode, error: 'read_error' }));
-    });
+    } catch (e) {
+      return finish({ ok: false, error: e.code || 'request_error' });
+    }
     timer = setTimeout(() => { req.destroy(); finish({ ok: false, error: 'timeout' }); }, timeoutMs);
     req.on('error', (e) => finish({ ok: false, error: e.code || 'network_error' }));
     if (payload) req.write(payload);
