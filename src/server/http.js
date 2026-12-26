@@ -28,7 +28,10 @@ export class Router {
       pathMatched = true;
       if (r.method !== method && !(method === 'HEAD' && r.method === 'GET')) continue;
       const params = {};
-      r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      r.keys.forEach((k, i) => {
+        try { params[k] = decodeURIComponent(m[i + 1]); }
+        catch { throw new HttpError(400, 'bad_request', 'Malformed URL encoding'); }
+      });
       return { route: r, params };
     }
     return pathMatched ? { methodNotAllowed: true } : null;
