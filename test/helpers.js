@@ -68,8 +68,8 @@ export async function adminClient(app, tz = 'UTC') {
 }
 
 /** create user (+ optional budget) and enroll a device through the API; returns { userId, token } */
-export async function enrolledUser(app, admin, { name = 'Dana', budget, team_id } = {}) {
-  const u = await admin.post('/api/users', { name, team_id });
+export async function enrolledUser(app, admin, { name = 'Dana', email, budget, team_id } = {}) {
+  const u = await admin.post('/api/users', { name, email, team_id });
   if (budget) await admin.post('/api/budgets', { scope: 'user', subject_id: u.json.id, ...budget });
   const code = await admin.post(`/api/users/${u.json.id}/enroll-codes`);
   const e = await fetch(`${app.url}/api/v1/enroll`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code.json.code, device: { hostname: 'test-host', platform: 'linux' } }) });
