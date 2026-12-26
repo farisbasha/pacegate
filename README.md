@@ -173,7 +173,7 @@ We recommend telling developers before you enroll their machines. [docs/privacy.
 | Developer name and optional email (entered by an admin) | Anything from developers' own `settings.json` |
 | Project folder name, **only if** you turn on "collect project" | |
 
-- **Retention:** usage, sessions and activity older than `retention_days` (default 90, from 7 to 3650) are deleted automatically. The audit log is kept for the longer of the retention period and 365 days.
+- **Retention:** usage, sessions and activity older than `retention_days` (default 90, from 7 to 3650) are deleted automatically. Usage of the current calendar month is always kept, because budgets need it. The audit log is kept for the longer of the retention period and 365 days.
 - **Deletion:** deleting a developer in the dashboard erases them and all their usage, sessions, devices and activity immediately. The audit log keeps a "developer deleted" entry with the name.
 - **Self-hosted:** data stays in one SQLite file on your server. Pacegate sends nothing to its authors or anyone else. The only outbound calls are the webhooks you configure.
 

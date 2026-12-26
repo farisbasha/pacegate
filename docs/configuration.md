@@ -185,7 +185,7 @@ Strict mode is still a guardrail: someone with admin rights on the machine can c
 
 | Setting | API field | Default | Meaning |
 |---|---|---|---|
-| Keep usage data for (days) | `retention_days` | 90 | 7 to 3650. Usage rows, sessions and activity older than this are deleted automatically. The first check runs 5 seconds after start, then every 6 hours. The audit log is kept for the longer of this and 365 days. |
+| Keep usage data for (days) | `retention_days` | 90 | 7 to 3650. Usage rows, sessions and activity older than this are deleted automatically, except usage rows of the current calendar month, which budgets need. The first check runs 5 seconds after start, then every 6 hours. The audit log is kept for the longer of this and 365 days. |
 | Collect project names | `collect_project` | off | When on, the name of the folder Claude Code runs in (the last part of the path only, such as `api-server`) is stored per session. |
 | Notice | `notice` | see below | Shown to developers at the start of their first session, in `pacegate status` and at enrollment. 1 to 1000 characters. |
 
