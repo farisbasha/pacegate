@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+- `daily.csv` has a new `email` column after `user`, as in `requests.csv`. `team` and the columns after it move one place to the right, so update any script that reads the file by position (#35).
+
+### Fixed
+- Usage of the current calendar month is kept by the retention clean-up, so hard monthly budgets block even with fewer than 31 days of retention (#33).
+- Developers with the same name get their own rows in `daily.csv` (#34) and their own points in `/api/usage/timeseries?group=user`, which now also returns `user_id` (#36).
+- Malformed URL encoding in a path parameter returns 400 instead of 500 (#32).
+- The CLI reports request setup errors, such as an invalid token or body, instead of crashing (#31).
+- A malformed session cookie is ignored instead of causing a 500 (#30).
+
 ## 2.0.1 (2026-12-21)
 
 - `pacegate <command> --help` prints help instead of running the command (#14).
