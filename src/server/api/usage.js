@@ -172,12 +172,12 @@ export default function register(r, ctx) {
     const { fromMs, toMs } = range(query);
     const z = tz();
     audit(ctx, req, admin, 'export.daily', null, { from: query.from || null, to: query.to || null });
-    const rows = db.all(`SELECT (r.ts / 900000) AS h, u.name, t.name AS team, SUM(r.usd_micros) AS m, SUM(r.input_tokens + r.output_tokens + r.cache_read_tokens + r.cache_creation_tokens) AS tokens, COUNT(*) AS requests
+    const rows = db.all(`SELECT (r.ts / 900000) AS h, r.user_id, u.name, t.name AS team, SUM(r.usd_micros) AS m, SUM(r.input_tokens + r.output_tokens + r.cache_read_tokens + r.cache_creation_tokens) AS tokens, COUNT(*) AS requests
       FROM requests r JOIN users u ON u.id = r.user_id LEFT JOIN teams t ON t.id = u.team_id WHERE r.ts >= ? AND r.ts < ? GROUP BY h, r.user_id ORDER BY h`, fromMs, toMs);
     const map = new Map();
     for (const x of rows) {
       const day = dayKey(new Date(x.h * 900_000), z);
-      const k = `${day}|${x.name}`;
+      const k = `${day}|${x.user_id}`; // not the name: two developers can share one
       const p = map.get(k) || { day, name: x.name, team: x.team, m: 0, tokens: 0, requests: 0 };
       p.m += x.m; p.tokens += x.tokens; p.requests += x.requests; map.set(k, p);
     }

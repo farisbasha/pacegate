@@ -226,6 +226,28 @@ test('overview, users list, timeseries, sessions, requests, CSV export, audit', 
   for (const a of ['setup.complete', 'user.create', 'budget.create', 'user.pause', 'export.requests']) assert.ok(actions.includes(a), a);
 });
 
+test('daily.csv keeps developers with the same name apart', async () => {
+  const k = await startApp();
+  try {
+    const a = await adminClient(k);
+    const alex = async (team) => (await enrolledUser(k, a, { name: 'Alex Kim', team_id: (await a.post('/api/teams', { name: team })).json.id })).userId;
+    const platform = await alex('Platform');
+    const mobile = await alex('Mobile');
+    const ins = (userId, ts, usd, tokens) => k.db.run('INSERT INTO requests(ts, user_id, usd_micros, input_tokens) VALUES (?,?,?,?)', Date.parse(ts), userId, usd * 1e6, tokens);
+    ins(platform, '2026-10-05T09:00:00Z', 4, 400);
+    ins(mobile, '2026-10-05T09:05:00Z', 5, 500);
+    ins(platform, '2026-10-05T16:00:00Z', 5, 500); // later the same day: still one row
+    ins(mobile, '2026-10-06T09:00:00Z', 1, 100);
+    const csv = await a.get('/api/export/daily.csv');
+    assert.deepEqual(csv.text.trim().split('\n').sort(), [
+      '2026-10-05,Alex Kim,Mobile,5.000000,500,1',
+      '2026-10-05,Alex Kim,Platform,9.000000,900,2',
+      '2026-10-06,Alex Kim,Mobile,1.000000,100,1',
+      'day,user,team,estimated_usd,tokens,requests',
+    ]);
+  } finally { await k.close(); }
+});
+
 test('timeseries puts usage on the org-local day in a half-hour timezone', async () => {
   const k = await startApp();
   try {
