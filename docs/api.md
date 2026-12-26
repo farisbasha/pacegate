@@ -223,7 +223,7 @@ Device = {
 |---|---|---|
 | GET | `/api/audit?limit=&before=` | `{"id", "ts", "admin_id", "admin_username", "action", "target", "details", "ip"}`. Actions such as `user.create`, `user.pause`, `budget.update`, `settings.update`, `device.revoke`, `login.success`, `login.failure`, `user.delete`, `export.requests`. |
 | GET | `/api/export/requests.csv?from=YYYY-MM-DD&to=YYYY-MM-DD&user_id=` | Columns: `ts,user,email,team,session_id,model,estimated_usd,input_tokens,output_tokens,cache_read_tokens,cache_creation_tokens,duration_ms` |
-| GET | `/api/export/daily.csv?from=&to=` | Columns: `day,user,team,estimated_usd,tokens,requests` |
+| GET | `/api/export/daily.csv?from=&to=` | Columns: `day,user,team,estimated_usd,tokens,requests`. One row per developer and day; developers with the same name get a row each |
 | GET | `/api/export/audit.csv` | Columns: `ts,admin,action,target,details,ip` |
 
 Every export is recorded in the audit log.
