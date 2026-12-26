@@ -77,19 +77,20 @@ export default function register(r, ctx) {
     if (query.user_id) { where.push('r.user_id = ?'); params.push(Number(query.user_id)); }
     if (query.team_id) { where.push('u.team_id = ?'); params.push(Number(query.team_id)); }
     const keyCol = group === 'model' ? 'r.model' : group === 'user' ? 'u.name' : "''";
+    const idCol = group === 'user' ? 'r.user_id' : 'NULL'; // two developers can share a name
     // Aggregate per 15 min in SQL, then fold into org-local days/hours in JS. Every real UTC offset is a multiple
     // of 15 min, so a bucket never straddles local midnight (half-hour zones like Asia/Kolkata stay exact).
-    const rows = db.all(`SELECT (r.ts / 900000) AS h, ${keyCol} AS k, SUM(r.usd_micros) AS m, SUM(r.input_tokens + r.output_tokens + r.cache_read_tokens + r.cache_creation_tokens) AS tokens, COUNT(*) AS requests
-      FROM requests r JOIN users u ON u.id = r.user_id WHERE ${where.join(' AND ')} GROUP BY h, k ORDER BY h`, ...params);
+    const rows = db.all(`SELECT (r.ts / 900000) AS h, ${keyCol} AS k, ${idCol} AS uid, SUM(r.usd_micros) AS m, SUM(r.input_tokens + r.output_tokens + r.cache_read_tokens + r.cache_creation_tokens) AS tokens, COUNT(*) AS requests
+      FROM requests r JOIN users u ON u.id = r.user_id WHERE ${where.join(' AND ')} GROUP BY h, k, uid ORDER BY h`, ...params);
     const map = new Map();
     for (const x of rows) {
       const t = bucket === 'hour' ? new Date(Math.floor(x.h / 4) * 3600_000).toISOString() : dayKey(new Date(x.h * 900_000), z);
-      const key = `${t}|${x.k ?? ''}`;
-      const p = map.get(key) || { t, key: group === 'none' ? null : (x.k ?? 'unknown'), m: 0, tokens: 0, requests: 0 };
+      const key = `${t}|${x.uid ?? x.k ?? ''}`;
+      const p = map.get(key) || { t, key: group === 'none' ? null : (x.k ?? 'unknown'), user_id: x.uid, m: 0, tokens: 0, requests: 0 };
       p.m += x.m; p.tokens += x.tokens; p.requests += x.requests;
       map.set(key, p);
     }
-    return { bucket, points: [...map.values()].map((p) => ({ t: p.t, key: p.key, usd: microsToUsd(p.m), tokens: p.tokens, requests: p.requests })) };
+    return { bucket, points: [...map.values()].map((p) => ({ t: p.t, key: p.key, ...(group === 'user' && { user_id: p.user_id }), usd: microsToUsd(p.m), tokens: p.tokens, requests: p.requests })) };
   });
 
   // Deprecated (12 Dec 2026): Claude Code metrics (lines of code, commits, PRs) came from OpenTelemetry, which Pacegate
