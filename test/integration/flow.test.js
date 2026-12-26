@@ -248,6 +248,28 @@ test('daily.csv keeps developers with the same name apart', async () => {
   } finally { await k.close(); }
 });
 
+test('timeseries by user keeps developers with the same name apart', async () => {
+  const k = await startApp();
+  try {
+    const a = await adminClient(k);
+    const one = (await enrolledUser(k, a, { name: 'Alex Kim' })).userId;
+    const two = (await enrolledUser(k, a, { name: 'Alex Kim' })).userId;
+    const now = Date.now();
+    const ins = (userId, ts, usd) => k.db.run('INSERT INTO requests(ts, user_id, usd_micros, input_tokens) VALUES (?,?,?,?)', ts, userId, usd * 1e6, usd * 100);
+    ins(one, now, 4); ins(one, now, 5); ins(two, now, 5);
+    const points = async (q) => (await a.get(`/api/usage/timeseries?days=2&${q}`)).json.points.map(({ t, ...p }) => p);
+    for (const bucket of ['day', 'hour']) {
+      assert.deepEqual((await points(`group=user&bucket=${bucket}`)).sort((x, y) => x.user_id - y.user_id), [
+        { key: 'Alex Kim', user_id: one, usd: 9, tokens: 900, requests: 2 },
+        { key: 'Alex Kim', user_id: two, usd: 5, tokens: 500, requests: 1 },
+      ], bucket);
+    }
+    // the other groupings still add everybody up and have no user_id
+    assert.deepEqual(await points('group=none'), [{ key: null, usd: 14, tokens: 1400, requests: 3 }]);
+    assert.deepEqual(await points('group=model'), [{ key: 'unknown', usd: 14, tokens: 1400, requests: 3 }]);
+  } finally { await k.close(); }
+});
+
 test('timeseries puts usage on the org-local day in a half-hour timezone', async () => {
   const k = await startApp();
   try {
