@@ -160,7 +160,7 @@ function PrivacySection() {
       <form onSubmit={(e) => { e.preventDefault(); save({ collect_project: project, retention_days: Number(ret), notice }) }} noValidate>
         <div className="space-y-5">
           <Switch checked={project} onChange={setProject} label="Collect project names" description="Stores the folder name of each session (for example api-gateway) so you can see usage per project. Off by default." />
-          <Field label="Keep usage data for (days)" htmlFor="st-ret" className="max-w-[240px]" hint="7 to 3650. Older data is deleted daily." error={fields.retention_days}>
+          <Field label="Keep usage data for (days)" htmlFor="st-ret" className="max-w-[240px]" hint="7 to 3650. Older data is deleted daily, except this month's usage, which budgets need." error={fields.retention_days}>
             <Input id="st-ret" inputMode="numeric" className="num" value={ret} onChange={(e) => setRet(e.target.value)} invalid={!!fields.retention_days} />
           </Field>
           <Field label="Notice shown to developers" htmlFor="st-notice" hint="Shown at enrollment and by pacegate status. Keep it plain and accurate." error={fields.notice}>

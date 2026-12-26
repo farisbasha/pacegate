@@ -62,7 +62,8 @@ The hook reads the local transcript only to find token counts. A quick text chec
 
 | Data | Kept for |
 |---|---|
-| Per-reply usage, sessions, activity feed | `retention_days` (Settings, default **90**, range 7 to 3650), then deleted automatically |
+| Per-reply usage | `retention_days` (Settings, default **90**, range 7 to 3650), then deleted automatically. The current calendar month is always kept in full, because budgets are added up from it, so with fewer than 31 days a row can stay for up to 31 |
+| Sessions, activity feed | `retention_days`, then deleted automatically |
 | Audit log | The longer of `retention_days` and 365 days |
 | Unused enrollment codes | Deleted 7 days after they expire |
 | Admin sessions | Deleted when they expire (12 hours idle, 7 days at most) |
