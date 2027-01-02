@@ -14,12 +14,20 @@ const SERVER_BUDGET_MS = 1500;
 const TOOL_CACHE_FRESH_MS = 20_000;     // PreToolUse uses the cached decision when younger than this
 const CLOSED_GRACE_MS = 5 * 60_000;     // fail-closed: a recent "allow" from the server still counts while it is unreachable
 
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
 export function loadConfig(path = configPath()) {
-  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; }
+  try {
+    const cfg = JSON.parse(readFileSync(path, 'utf8'));
+    return isRecord(cfg) ? cfg : null;
+  } catch { return null; }
 }
 
 export function readCache() {
-  try { return JSON.parse(readFileSync(join(cacheDir(), 'state.json'), 'utf8')); } catch { return {}; }
+  try {
+    const cache = JSON.parse(readFileSync(join(cacheDir(), 'state.json'), 'utf8'));
+    return isRecord(cache) ? cache : {};
+  } catch { return {}; }
 }
 
 export function writeCache(state) {
